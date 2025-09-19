@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>구라야 — 장난 사이트</title>
+  <style>
+    html,body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Noto Sans KR', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(135deg,#0f172a 0%, #0b1130 50%, #071226 100%);
+      color: #fff;
+    }
+
+    .wrap {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      box-sizing: border-box;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .big {
+      font-weight: 900;
+      font-size: clamp(2.5rem, 8vw, 8rem);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      transform: rotate(-2deg);
+      text-shadow:
+        0 6px 30px rgba(0,0,0,0.6),
+        0 2px 0 rgba(255,255,255,0.02);
+      background: linear-gradient(90deg,#ffd166 0%, #ff7b7b 50%, #c77dff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      user-select: none;
+      transition: transform .25s ease;
+    }
+
+    .big:active { transform: scale(.98) rotate(-1deg); }
+
+    .sub {
+      font-size: clamp(0.9rem, 2.2vw, 1.25rem);
+      opacity: 0.85;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      padding: .65rem 1.2rem;
+      font-size: 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      transition: transform .15s ease, background .15s ease;
+    }
+    .btn:hover { transform: translateY(-3px); }
+    .btn:active { transform: translateY(0); }
+
+    /* 깜빡임 애니메이션 (웃기는 효과) */
+    @keyframes laugh {
+      0%,100% { transform: translateY(0); }
+      10% { transform: translateY(-6px) rotate(-2deg); }
+      30% { transform: translateY(4px) rotate(1deg); }
+      50% { transform: translateY(-3px) rotate(-1deg); }
+    }
+
+    .big.laugh { animation: laugh 1s ease-in-out 3; }
+
+    /* 작은 토스트 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 3%;
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      padding: .6rem 1rem;
+      border-radius: 999px;
+      font-size: .95rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-6px);
+      pointer-events: auto;
+    }
+
+    /* 모바일에서 텍스트가 잘려보이지 않도록 */
+    @media (max-width:420px) {
+      .wrap { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="mainText" class="big">구라야 준기야 또 속네ㅋㅋ</div>
+    <div class="sub">(장난이야 — 눌러서 확인하세요)</div>
+    <div>
+      <button id="playBtn" class="btn">장난 끝내기</button>
+      <button id="surpriseBtn" class="btn" style="margin-left:8px">더 놀려보기</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">아무 피해도 주지 마세요 😅</div>
+
+  <script>
+    const main = document.getElementById('mainText');
+    const btn = document.getElementById('playBtn');
+    const surprise = document.getElementById('surpriseBtn');
+    const toast = document.getElementById('toast');
+
+    // 클릭하면 애니메이션 + 토스트 보여주고 텍스트 바꿔줌
+    main.addEventListener('click', () => {
+      main.classList.add('laugh');
+      showToast('그만 놀려도 돼요 — 농담이었음!');
+
+      setTimeout(() => {
+        main.textContent = 'ㅋㅋㅋㅋ 들켰네!';
+      }, 900);
+      // 원래 텍스트로 잠깐 후 복구
+      setTimeout(() => { main.textContent = '구라야 준기야 또 속네ㅋㅋ'; }, 3500);
+      setTimeout(() => { main.classList.remove('laugh'); }, 3600);
+    });
+
+    // 장난 끝내기 버튼: 진짜로 농담이라고 표시
+    btn.addEventListener('click', () => {
+      main.textContent = '농담이었어! 미안 ㅎㅎ';
+      showToast('친구에게 상처 줄 정도는 아니었는지 확인하세요.');
+    });
+
+    // 더 놀려보기: 빠르게 깜빡이게
+    surprise.addEventListener('click', () => {
+      for (let i=0;i<3;i++){
+        setTimeout(()=> main.classList.add('laugh'), i*600);
+        setTimeout(()=> main.classList.remove('laugh'), i*600 + 450);
+      }
+      showToast('이제 그만하자...');
+    });
+
+    function showToast(msg){
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(()=> toast.classList.remove('show'), 2600);
+    }
+  </script>
+</body>
+</html>
